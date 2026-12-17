@@ -1,0 +1,219 @@
+{
+  "$comment": "Customer subset of the device API contract (generated; do not edit).",
+  "version": 2,
+  "api": "v1",
+  "base": "/api/v1",
+  "endpoints": [
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "auth": false,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "Sign in with user name and password; returns a Bearer token, valid for expires_in seconds (12 hours). On Android (native and container edition) every token also ends when Android restarts (device or container restart, or Android restarted inside the container): sign in again.",
+      "errors_en": {
+        "401": "Wrong user name or password",
+        "429": "Too many failed attempts from this address; retry after retry_after seconds"
+      },
+      "summary": "帳密登入，換 Bearer token，有效 expires_in 秒（12 小時）。Android（原生與容器版）上 Android 重新啟動（裝置重開、容器重啟、容器裡的 Android 重開）時所有 token 也會結束：要重新登入",
+      "request": {
+        "user": "string",
+        "pass": "string"
+      },
+      "required": {
+        "token": "string",
+        "expires_in": "integer",
+        "user": "string",
+        "role": "string"
+      },
+      "errors": {
+        "401": "帳密錯誤",
+        "429": "登入嘗試過多（retry_after 秒）"
+      }
+    },
+    {
+      "path": "auth/refresh",
+      "method": "POST",
+      "auth": true,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "Exchange a token that has not expired yet for a new one. The old token stays valid until its own expiry (sign out with it to end it sooner). A token whose account was disabled, deleted or given a new password gets 401 here too.",
+      "summary": "用還沒過期的 token 換新 token。舊 token 照樣有效到它自己的到期時間（要提早結束就拿它登出）。帳號已停用、刪除或改過密碼的 token 這裡也回 401",
+      "required": {
+        "token": "string",
+        "expires_in": "integer"
+      }
+    },
+    {
+      "path": "whoami",
+      "method": "GET",
+      "auth": true,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "User, role and device serial of the current token (in the container: the install ID). Android also returns serial_source = install_id | hardware | none.",
+      "summary": "目前 token 的使用者、角色與裝置序號（Android 容器＝安裝 ID；Android 另回 serial_source＝install_id｜hardware｜none）",
+      "required": {
+        "user": "string",
+        "role": "string",
+        "serial": "string"
+      }
+    },
+    {
+      "path": "status/summary",
+      "method": "GET",
+      "auth": false,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "Coarse status, no sign-in needed and nothing sensitive. serial is what the sign-in page shows (in the container: the install ID).",
+      "summary": "粗粒度狀態（免登入；不含敏感資訊）。serial 給登入頁顯示（容器＝安裝 ID）",
+      "required": {
+        "serial": "string"
+      }
+    },
+    {
+      "path": "status",
+      "method": "GET",
+      "auth": true,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "Device status (uptime, CPU, temperature).",
+      "summary": "裝置狀態（運行時間、CPU、溫度）",
+      "required": {
+        "uptime_ms": "integer",
+        "headless": "boolean",
+        "cpu_pct": "number",
+        "temp_c": "number"
+      },
+      "response_optional": {
+        "eth_config_warning": "string",
+        "eth_config_warning_hint": "string",
+        "install_boot": "boolean"
+      }
+    },
+    {
+      "path": "device",
+      "method": "GET",
+      "auth": true,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "Device identity and version. api_level: the customer API level (Android: ro.cel.api.level), only ever increases. serial: the hardware serial on a device; in the container the install ID, created on first boot and kept with /data. Android also returns serial_source = install_id | hardware | none. fingerprint: on Android the system build fingerprint (ro.build.fingerprint, the Android version Kahlali runs), not the vendor one.",
+      "summary": "裝置身分與版本（api_level＝客戶 API 等級，Android 讀 ro.cel.api.level，只增不減；serial：實機＝硬體序號；Android 容器＝安裝 ID，第一次開機產生、跟著 /data；Android 另回 serial_source＝install_id｜hardware｜none；fingerprint：Android＝system 的 ro.build.fingerprint（Kahlali 跑的 Android 版本），不是 vendor 的）",
+      "required": {
+        "serial": "string",
+        "model": "string",
+        "manufacturer": "string",
+        "version": "string",
+        "fingerprint": "string",
+        "flavor": "string",
+        "headless": "boolean",
+        "api_level": "integer"
+      }
+    },
+    {
+      "path": "capabilities",
+      "method": "GET",
+      "auth": false,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "Which features this device has: platform (android or linux), tabs, cards to hide, supported features, and unavailable[] with a reason code (components.schemas.Reason; android_too_old also gives min_api) and a detail text. Ask once at start-up instead of guessing from the Android version. On Android, tabs lists every console tab and hide is empty; unavailable covers what this device, edition or Android version cannot do.",
+      "summary": "這台有哪些功能：platform（android｜linux）、分頁、要藏的卡片、支援的功能、unavailable[]（reason＝原因碼，見 components.schemas.Reason；android_too_old 另附 min_api；detail＝說明）。應用程式開機時問一次，不要自己猜版本。Android：tabs 列全部分頁、hide 空，unavailable 列這台／這版／這個 Android 版本做不到的功能",
+      "required": {
+        "platform": "string",
+        "api": "string",
+        "tabs": "array",
+        "hide": "array",
+        "features": "array",
+        "unavailable": "array"
+      }
+    },
+    {
+      "path": "auth/logout",
+      "method": "POST",
+      "auth": true,
+      "customer": true,
+      "platforms": [
+        "android",
+        "linux"
+      ],
+      "summary_en": "Sign out. The server revokes this token (Bearer and the stream cookie both get 401 afterwards) and clears the stream cookie; returns 204.",
+      "summary": "登出：伺服器端作廢這張 token（之後 Bearer／SSE cookie 都 401，服務重啟後仍作廢）並清 SSE cookie；回 204",
+      "status": 204,
+      "required": {},
+      "errors_en": {
+        "500": "The revocation could not be saved to disk; the token stays revoked until the service restarts"
+      },
+      "errors": {
+        "500": "logout not persisted：作廢沒寫進檔案（服務重啟前仍作廢）"
+      }
+    },
+    {
+      "path": "lock",
+      "method": "GET",
+      "auth": true,
+      "customer": true,
+      "platforms": [
+        "android"
+      ],
+      "summary": "鎖定模式狀態（1.1 API3 起是客戶端點，任何已登入帳號；客戶只依賴 required）：mode＝locked｜unlocked、transitioning＝正在切換、lock_task_state＝畫面現在是不是真的鎖在受管應用程式（locked｜pinned｜none｜unknown）、managed＝受管套件名。主控台另用 source（set｜default｜edition）、目前 HOME、LockTask 白名單、開發者模式、解除時的監督方式、限制組（docs/LOCK-MODE.md），這些不在客戶契約裡",
+      "summary_en": "Lock mode state. mode: locked or unlocked. transitioning: a switch is in progress. lock_task_state: whether the screen is actually locked to the managed app right now (locked, pinned, none or unknown). managed: package names of the managed apps. Other fields are for the console and may change; rely only on the required ones. Switching lock mode is for admins only (PUT lock, a console endpoint). Android only; Linux returns 404.",
+      "required": {
+        "mode": "string",
+        "transitioning": "boolean",
+        "lock_task_state": "string",
+        "managed": "array"
+      },
+      "response_optional": {
+        "source": "string",
+        "home": "any",
+        "lock_task_packages": "array",
+        "devmode": "boolean",
+        "unlocked_supervise": "string",
+        "launcher": "any",
+        "restrictions": "object"
+      }
+    },
+    {
+      "path": "managed",
+      "method": "GET",
+      "auth": true,
+      "customer": true,
+      "platforms": [
+        "android"
+      ],
+      "summary": "列出受管應用程式清單、各自安裝／執行狀態與前景／背景角色（1.1 API3 起是客戶端點，任何已登入帳號；客戶只依賴 required：packages[]（每筆 pkg、installed，其他欄位依狀態）、foreground（套件名或 null）、background[]）。source、customer_vpn 是主控台用的",
+      "summary_en": "Managed apps. packages: one object per app with pkg (string) and installed (boolean); running, role, last_exit, supervisor and other fields appear depending on the app's state and may change. foreground: package name of the foreground managed app, or null when there is none. background: package names of the background managed apps. Other fields are for the console; rely only on the required ones. Changing the list is for admins and engineers (PUT managed, a console endpoint). Android only; Linux returns 404.",
+      "required": {
+        "packages": "array",
+        "foreground": "any",
+        "background": "array"
+      },
+      "response_optional": {
+        "source": "string",
+        "customer_vpn": "string",
+        "foreground_invalid": "boolean",
+        "customer_vpn_state": "string"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+Kahlali SDK
+Copyright (C) 2026 Hsin-Hsien Lee
+
+Dual-licensed under the Apache License 2.0 (LICENSE-APACHE) or the MIT License (LICENSE-MIT), at your option.
+The Kahlali name and logo are not covered by these licenses; see https://github.com/kahlali/kahlali-container/blob/main/TRADEMARK.md
+
+Files in this repository that carry no license header of their own (for example
+the AIDL interface files under api/, which are frozen and cannot be edited) are
+Copyright (C) 2026 Hsin-Hsien Lee and licensed as above.
+
+Third-party component included in this repository:
+
+1. Gradle wrapper (examples/*/gradlew, examples/*/gradle/wrapper/gradle-wrapper.jar)
+   Copyright the original authors (Gradle, https://gradle.org/)
+   License:  Apache License 2.0 (LICENSE-APACHE)
+
+The examples fetch their build tooling (the Android Gradle Plugin and what it
+needs) from Maven repositories at build time; it is not stored in this repository.

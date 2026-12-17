@@ -1,0 +1,812 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Kahlali device API (customer subset)",
+    "version": "v1 (permissions v1)",
+    "description": "Local REST API for the app running on a Kahlali device: http://127.0.0.1:8080/api/v1 with a Bearer token. Endpoints are only added, never removed."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "min_api": {
+            "type": "integer"
+          }
+        }
+      },
+      "Reason": {
+        "type": "string",
+        "enum": [
+          "android_too_old",
+          "kernel_missing",
+          "hal_missing",
+          "hardware_missing",
+          "container_limited",
+          "host_managed",
+          "not_in_edition",
+          "not_android",
+          "no_lali_browser",
+          "policy_disabled",
+          "not_configured",
+          "not_licensed",
+          "missing_dependency",
+          "platform_fixed",
+          "setting_write_rejected",
+          "component_missing",
+          "not_in_version"
+        ],
+        "description": "Why something is not available. android_too_old: This Android version does not have it (min_api says which API level is needed); kernel_missing: The kernel lacks a feature this needs (for example PSI, cgroup v2, BPF); hal_missing: The device's vendor HAL does not support it; hardware_missing: This device has no such hardware (for example no modem); container_limited: Not available when Android runs in a container; host_managed: Android runs in a container and the host manages this; use the host's tools; not_in_edition: Not included in this edition; not_android: Only on the Android backend; no_lali_browser: LaliBrowser is not installed; policy_disabled: Turned off by the deployment policy; not_configured: Not set up on this device yet; not_licensed: Part of the integrated version; not enabled in the public edition; missing_dependency: A software package this needs is not installed (detail names it); platform_fixed: This Android version decides this itself and offers no setting for it; setting_write_rejected: Android rejected the setting, or the value read back differs from what was written; component_missing: This system image does not include the component this needs (detail names it); not_in_version: Planned, but not in this version yet",
+        "x-description-zh-TW": "不支援／不可用的原因碼。android_too_old＝這個 Android 版本沒有（min_api 是需要的最低 API level）；kernel_missing＝kernel 缺這項功能需要的支援（例如 PSI、cgroup v2、BPF）；hal_missing＝裝置的 vendor HAL 不支援；hardware_missing＝這台裝置沒有這項硬體（例如沒有數據機）；container_limited＝Android 跑在容器裡時拿不到；host_managed＝Android 跑在容器裡，這項由主機管理；請改用主機的工具；not_in_edition＝本版不提供；not_android＝只有 Android 後端有；no_lali_browser＝沒有安裝 LaliBrowser；policy_disabled＝部署政策關閉；not_configured＝這台還沒設定；not_licensed＝整合版功能，公開版未開；missing_dependency＝缺需要的軟體套件（detail 寫是哪個）；platform_fixed＝這個 Android 版本自己決定這件事，沒有可改的設定；setting_write_rejected＝Android 拒絕寫入設定，或讀回的值跟寫入的不同；component_missing＝這份系統映像沒有帶這項功能需要的元件（detail 說是哪個）；not_in_version＝已規劃，這個版本還沒有"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "Sign in with user name and password; returns a Bearer token, valid for expires_in seconds (12 hours). On Android (native and container edition) every token also ends when Android restarts (device or container restart, or Android restarted inside the container): sign in again.",
+        "operationId": "post_auth_login",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "security": [],
+        "x-cel-roles": [
+          "(public)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "pass",
+                  "user"
+                ],
+                "properties": {
+                  "pass": {
+                    "type": "string"
+                  },
+                  "user": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "expires_in",
+                    "role",
+                    "token",
+                    "user"
+                  ],
+                  "properties": {
+                    "expires_in": {
+                      "type": "integer"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong user name or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-description-zh-TW": "帳密錯誤"
+          },
+          "429": {
+            "description": "Too many failed attempts from this address; retry after retry_after seconds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-description-zh-TW": "登入嘗試過多（retry_after 秒）"
+          }
+        },
+        "x-summary-zh-TW": "帳密登入，換 Bearer token，有效 expires_in 秒（12 小時）。Android（原生與容器版）上 Android 重新啟動（裝置重開、容器重啟、容器裡的 Android 重開）時所有 token 也會結束：要重新登入"
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "summary": "Exchange a token that has not expired yet for a new one. The old token stays valid until its own expiry (sign out with it to end it sooner). A token whose account was disabled, deleted or given a new password gets 401 here too.",
+        "operationId": "post_auth_refresh",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "x-cel-roles": [
+          "admin",
+          "engineer",
+          "hw",
+          "user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "expires_in",
+                    "token"
+                  ],
+                  "properties": {
+                    "expires_in": {
+                      "type": "integer"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the token is invalid, expired or revoked (signed out, or the account was disabled, deleted or given a new password)",
+            "x-description-zh-TW": "未登入，或 token 無效、過期或已作廢（登出，或帳號已停用、刪除、改過密碼）"
+          },
+          "403": {
+            "description": "The account's role may not call this, or setup is not finished",
+            "x-description-zh-TW": "角色沒有權限"
+          }
+        },
+        "x-summary-zh-TW": "用還沒過期的 token 換新 token。舊 token 照樣有效到它自己的到期時間（要提早結束就拿它登出）。帳號已停用、刪除或改過密碼的 token 這裡也回 401"
+      }
+    },
+    "/whoami": {
+      "get": {
+        "summary": "User, role and device serial of the current token (in the container: the install ID). Android also returns serial_source = install_id | hardware | none.",
+        "operationId": "get_whoami",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "x-cel-roles": [
+          "admin",
+          "engineer",
+          "hw",
+          "user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "role",
+                    "serial",
+                    "user"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serial": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the token is invalid, expired or revoked (signed out, or the account was disabled, deleted or given a new password)",
+            "x-description-zh-TW": "未登入，或 token 無效、過期或已作廢（登出，或帳號已停用、刪除、改過密碼）"
+          },
+          "403": {
+            "description": "The account's role may not call this, or setup is not finished",
+            "x-description-zh-TW": "角色沒有權限"
+          }
+        },
+        "x-summary-zh-TW": "目前 token 的使用者、角色與裝置序號（Android 容器＝安裝 ID；Android 另回 serial_source＝install_id｜hardware｜none）"
+      }
+    },
+    "/status/summary": {
+      "get": {
+        "summary": "Coarse status, no sign-in needed and nothing sensitive. serial is what the sign-in page shows (in the container: the install ID).",
+        "operationId": "get_status_summary",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "security": [],
+        "x-cel-roles": [
+          "(public)"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "serial"
+                  ],
+                  "properties": {
+                    "serial": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-summary-zh-TW": "粗粒度狀態（免登入；不含敏感資訊）。serial 給登入頁顯示（容器＝安裝 ID）"
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "Device status (uptime, CPU, temperature).",
+        "operationId": "get_status",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "x-cel-roles": [
+          "admin",
+          "engineer",
+          "hw",
+          "user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "cpu_pct",
+                    "headless",
+                    "temp_c",
+                    "uptime_ms"
+                  ],
+                  "properties": {
+                    "cpu_pct": {
+                      "type": "number"
+                    },
+                    "headless": {
+                      "type": "boolean"
+                    },
+                    "temp_c": {
+                      "type": "number"
+                    },
+                    "uptime_ms": {
+                      "type": "integer"
+                    },
+                    "eth_config_warning": {
+                      "type": "string"
+                    },
+                    "eth_config_warning_hint": {
+                      "type": "string"
+                    },
+                    "install_boot": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the token is invalid, expired or revoked (signed out, or the account was disabled, deleted or given a new password)",
+            "x-description-zh-TW": "未登入，或 token 無效、過期或已作廢（登出，或帳號已停用、刪除、改過密碼）"
+          },
+          "403": {
+            "description": "The account's role may not call this, or setup is not finished",
+            "x-description-zh-TW": "角色沒有權限"
+          }
+        },
+        "x-summary-zh-TW": "裝置狀態（運行時間、CPU、溫度）"
+      }
+    },
+    "/device": {
+      "get": {
+        "summary": "Device identity and version. api_level: the customer API level (Android: ro.cel.api.level), only ever increases. serial: the hardware serial on a device; in the container the install ID, created on first boot and kept with /data. Android also returns serial_source = install_id | hardware | none. fingerprint: on Android the system build fingerprint (ro.build.fingerprint, the Android version Kahlali runs), not the vendor one.",
+        "operationId": "get_device",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "x-cel-roles": [
+          "admin",
+          "engineer",
+          "hw",
+          "user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "api_level",
+                    "fingerprint",
+                    "flavor",
+                    "headless",
+                    "manufacturer",
+                    "model",
+                    "serial",
+                    "version"
+                  ],
+                  "properties": {
+                    "api_level": {
+                      "type": "integer"
+                    },
+                    "fingerprint": {
+                      "type": "string"
+                    },
+                    "flavor": {
+                      "type": "string"
+                    },
+                    "headless": {
+                      "type": "boolean"
+                    },
+                    "manufacturer": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "serial": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the token is invalid, expired or revoked (signed out, or the account was disabled, deleted or given a new password)",
+            "x-description-zh-TW": "未登入，或 token 無效、過期或已作廢（登出，或帳號已停用、刪除、改過密碼）"
+          },
+          "403": {
+            "description": "The account's role may not call this, or setup is not finished",
+            "x-description-zh-TW": "角色沒有權限"
+          }
+        },
+        "x-summary-zh-TW": "裝置身分與版本（api_level＝客戶 API 等級，Android 讀 ro.cel.api.level，只增不減；serial：實機＝硬體序號；Android 容器＝安裝 ID，第一次開機產生、跟著 /data；Android 另回 serial_source＝install_id｜hardware｜none；fingerprint：Android＝system 的 ro.build.fingerprint（Kahlali 跑的 Android 版本），不是 vendor 的）"
+      }
+    },
+    "/capabilities": {
+      "get": {
+        "summary": "Which features this device has: platform (android or linux), tabs, cards to hide, supported features, and unavailable[] with a reason code (components.schemas.Reason; android_too_old also gives min_api) and a detail text. Ask once at start-up instead of guessing from the Android version. On Android, tabs lists every console tab and hide is empty; unavailable covers what this device, edition or Android version cannot do.",
+        "operationId": "get_capabilities",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "security": [],
+        "x-cel-roles": [
+          "(public)"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "api",
+                    "features",
+                    "hide",
+                    "platform",
+                    "tabs",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "api": {
+                      "type": "string"
+                    },
+                    "features": {
+                      "type": "array"
+                    },
+                    "hide": {
+                      "type": "array"
+                    },
+                    "platform": {
+                      "type": "string"
+                    },
+                    "tabs": {
+                      "type": "array"
+                    },
+                    "unavailable": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-summary-zh-TW": "這台有哪些功能：platform（android｜linux）、分頁、要藏的卡片、支援的功能、unavailable[]（reason＝原因碼，見 components.schemas.Reason；android_too_old 另附 min_api；detail＝說明）。應用程式開機時問一次，不要自己猜版本。Android：tabs 列全部分頁、hide 空，unavailable 列這台／這版／這個 Android 版本做不到的功能"
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Sign out. The server revokes this token (Bearer and the stream cookie both get 401 afterwards) and clears the stream cookie; returns 204.",
+        "operationId": "post_auth_logout",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android",
+          "linux"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container",
+          "linux"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "x-cel-roles": [
+          "admin",
+          "engineer",
+          "hw",
+          "user"
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "The revocation could not be saved to disk; the token stays revoked until the service restarts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-description-zh-TW": "logout not persisted：作廢沒寫進檔案（服務重啟前仍作廢）"
+          },
+          "401": {
+            "description": "Not signed in, or the token is invalid, expired or revoked (signed out, or the account was disabled, deleted or given a new password)",
+            "x-description-zh-TW": "未登入，或 token 無效、過期或已作廢（登出，或帳號已停用、刪除、改過密碼）"
+          },
+          "403": {
+            "description": "The account's role may not call this, or setup is not finished",
+            "x-description-zh-TW": "角色沒有權限"
+          }
+        },
+        "x-summary-zh-TW": "登出：伺服器端作廢這張 token（之後 Bearer／SSE cookie 都 401，服務重啟後仍作廢）並清 SSE cookie；回 204"
+      }
+    },
+    "/lock": {
+      "get": {
+        "summary": "Lock mode state. mode: locked or unlocked. transitioning: a switch is in progress. lock_task_state: whether the screen is actually locked to the managed app right now (locked, pinned, none or unknown). managed: package names of the managed apps. Other fields are for the console and may change; rely only on the required ones. Switching lock mode is for admins only (PUT lock, a console endpoint). Android only; Linux returns 404.",
+        "operationId": "get_lock",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "x-cel-roles": [
+          "admin",
+          "engineer",
+          "hw",
+          "user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "lock_task_state",
+                    "managed",
+                    "mode",
+                    "transitioning"
+                  ],
+                  "properties": {
+                    "lock_task_state": {
+                      "type": "string"
+                    },
+                    "managed": {
+                      "type": "array"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "transitioning": {
+                      "type": "boolean"
+                    },
+                    "devmode": {
+                      "type": "boolean"
+                    },
+                    "home": {},
+                    "launcher": {},
+                    "lock_task_packages": {
+                      "type": "array"
+                    },
+                    "restrictions": {
+                      "type": "object"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "unlocked_supervise": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the token is invalid, expired or revoked (signed out, or the account was disabled, deleted or given a new password)",
+            "x-description-zh-TW": "未登入，或 token 無效、過期或已作廢（登出，或帳號已停用、刪除、改過密碼）"
+          },
+          "403": {
+            "description": "The account's role may not call this, or setup is not finished",
+            "x-description-zh-TW": "角色沒有權限"
+          }
+        },
+        "x-summary-zh-TW": "鎖定模式狀態（1.1 API3 起是客戶端點，任何已登入帳號；客戶只依賴 required）：mode＝locked｜unlocked、transitioning＝正在切換、lock_task_state＝畫面現在是不是真的鎖在受管應用程式（locked｜pinned｜none｜unknown）、managed＝受管套件名。主控台另用 source（set｜default｜edition）、目前 HOME、LockTask 白名單、開發者模式、解除時的監督方式、限制組（docs/LOCK-MODE.md），這些不在客戶契約裡"
+      }
+    },
+    "/managed": {
+      "get": {
+        "summary": "Managed apps. packages: one object per app with pkg (string) and installed (boolean); running, role, last_exit, supervisor and other fields appear depending on the app's state and may change. foreground: package name of the foreground managed app, or null when there is none. background: package names of the background managed apps. Other fields are for the console; rely only on the required ones. Changing the list is for admins and engineers (PUT managed, a console endpoint). Android only; Linux returns 404.",
+        "operationId": "get_managed",
+        "tags": [
+          "customer"
+        ],
+        "x-cel-platforms": [
+          "android"
+        ],
+        "x-cel-customer": true,
+        "x-cel-runtimes": [
+          "android-native",
+          "container"
+        ],
+        "x-cel-editions": [
+          "community",
+          "full"
+        ],
+        "x-cel-roles": [
+          "admin",
+          "engineer",
+          "hw",
+          "user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "background",
+                    "foreground",
+                    "packages"
+                  ],
+                  "properties": {
+                    "background": {
+                      "type": "array"
+                    },
+                    "foreground": {},
+                    "packages": {
+                      "type": "array"
+                    },
+                    "customer_vpn": {
+                      "type": "string"
+                    },
+                    "customer_vpn_state": {
+                      "type": "string"
+                    },
+                    "foreground_invalid": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the token is invalid, expired or revoked (signed out, or the account was disabled, deleted or given a new password)",
+            "x-description-zh-TW": "未登入，或 token 無效、過期或已作廢（登出，或帳號已停用、刪除、改過密碼）"
+          },
+          "403": {
+            "description": "The account's role may not call this, or setup is not finished",
+            "x-description-zh-TW": "角色沒有權限"
+          }
+        },
+        "x-summary-zh-TW": "列出受管應用程式清單、各自安裝／執行狀態與前景／背景角色（1.1 API3 起是客戶端點，任何已登入帳號；客戶只依賴 required：packages[]（每筆 pkg、installed，其他欄位依狀態）、foreground（套件名或 null）、background[]）。source、customer_vpn 是主控台用的"
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// Copyright (C) 2026 Hsin-Hsien Lee
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.example.cel.device'
+    compileSdk { version = release(36) }
+    defaultConfig {
+        applicationId "com.example.cel.device"
+        minSdk 33
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The Kahlali API stubs (ICelDevice and the others): libs/cel-api-stubs.jar if you put the released jar there,
+// otherwise generated from the frozen AIDL in this repository (api/aidl_api/). See docs/en/03-aidl.md.
+apply from: '../../../gradle/cel-api.gradle'

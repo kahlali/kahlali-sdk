@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahlali Dashboard Example</title>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --card: #fff; --line: #e2e2dc; --accent: #2f6f5e; --err: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161615; --fg: #ececea; --muted: #a3a39c; --card: #1f1f1d; --line: #33332f; --accent: #7fc4ae; --err: #f2b8b5; } }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  h2 { font-size: 15px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+  section, form { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-weight: 500; color: var(--muted); width: 40%; padding: 3px 8px 3px 0; vertical-align: top; }
+  td { padding: 3px 0; overflow-wrap: anywhere; }
+  label { display: block; margin: 0 0 8px; }
+  input { font: inherit; padding: 6px 8px; width: 100%; max-width: 280px; box-sizing: border-box; }
+  button { font: inherit; padding: 6px 14px; border: 1px solid var(--accent); background: var(--accent); color: var(--card); border-radius: 6px; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); }
+  #message.error { color: var(--err); }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .muted { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kahlali Dashboard Example</h1>
+  <p id="message" role="status"></p>
+
+  <form id="login">
+    <label>User <input id="user" autocomplete="username" required></label>
+    <label>Password <input id="pass" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+
+  <div id="dash" hidden>
+    <div class="bar">
+      <span>Signed in as <strong id="who"></strong></span>
+      <button id="logout" class="secondary" type="button">Sign out</button>
+    </div>
+    <section>
+      <h2>Status <span class="muted">(<span id="live">connecting</span>, updated <span id="updated">-</span>)</span></h2>
+      <table><tbody id="status"></tbody></table>
+    </section>
+    <section>
+      <h2>Managed app</h2>
+      <table><tbody id="managed"></tbody></table>
+    </section>
+    <section>
+      <h2>Device</h2>
+      <table><tbody id="device"></tbody></table>
+    </section>
+    <section>
+      <h2>Network test</h2>
+      <p class="muted">Read-only check: is there a default network, and can the device open a connection? It changes no settings.</p>
+      <button id="run-nettest" type="button">Run network test</button>
+      <p id="nettest"></p>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

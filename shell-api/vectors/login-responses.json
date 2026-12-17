@@ -1,0 +1,55 @@
+{
+ "$comment": "範例 client 的測試向量：從登入回應取出 token。C 版（cel_client --parse-token）與 Python 版都要過；token＝null 表示必須判定為取不到。",
+ "cases": [
+  {
+   "name": "Linux 後端實際格式",
+   "body": "{\"token\": \"YWRtaW58MTc5NDQ0MzM2MA.Zm9vYmFy\", \"expires_in\": 43200, \"user\": \"admin\", \"role\": \"admin\"}",
+   "token": "YWRtaW58MTc5NDQ0MzM2MA.Zm9vYmFy"
+  },
+  {
+   "name": "Android 後端（org.json 不留空白、欄位順序不同）",
+   "body": "{\"user\":\"admin\",\"role\":\"admin\",\"token\":\"YWRtaW58MTc5NDQ0MzM2MA.Zm9vYmFy\",\"expires_in\":43200}",
+   "token": "YWRtaW58MTc5NDQ0MzM2MA.Zm9vYmFy"
+  },
+  {
+   "name": "換行與縮排",
+   "body": "{\n  \"expires_in\" : 43200 ,\n  \"token\" :\n    \"abc.def\"\n}",
+   "token": "abc.def"
+  },
+  {
+   "name": "跳脫字元",
+   "body": "{\"token\":\"a\\/b\\\"c\\\\d\"}",
+   "token": "a/b\"c\\d"
+  },
+  {
+   "name": "\\u 跳脫（ASCII）",
+   "body": "{\"token\":\"a\\u002eb\"}",
+   "token": "a.b"
+  },
+  {
+   "name": "巢狀物件裡的 token 不算（只看頂層）",
+   "body": "{\"user\":{\"token\":\"inner\"},\"role\":\"admin\"}",
+   "token": null
+  },
+  {
+   "name": "值是字串 \\\"token\\\" 不算 key",
+   "body": "{\"user\":\"token\",\"role\":\"admin\"}",
+   "token": null
+  },
+  {
+   "name": "token 不是字串",
+   "body": "{\"token\":12345}",
+   "token": null
+  },
+  {
+   "name": "錯誤回應",
+   "body": "{\"error\":\"bad credentials\"}",
+   "token": null
+  },
+  {
+   "name": "截斷",
+   "body": "{\"token\":\"abc",
+   "token": null
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required: without it bindService() quietly returns false on Android 11+ (package visibility). -->
+    <queries>
+        <package android:name="com.coreedgelab.celshell" />
+    </queries>
+    <!-- Only needed for getImei(): ICelDevice checks that YOUR app holds it. Leave it out if you do not read the IMEI. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Keeps devices without a modem supported. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <application android:label="Kahlali Device Example" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

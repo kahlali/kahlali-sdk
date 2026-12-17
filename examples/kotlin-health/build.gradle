@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+plugins {
+    id 'com.android.application' version '9.2.1' apply false
+}
